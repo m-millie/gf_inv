@@ -560,16 +560,16 @@ ggplot() +
 
 # ggsave("FigS1_biomassTrt.png", width = 8, height = 8, dpi = 300)
 
-# # Functional Groups
-# functionalGroupTrt <- lmer(funct_count ~ burn_trt*nutrient*litter*as.factor(year) + (1|watershed),
-#                            data = subset(functionalStructure, year!=2014 & eco_functional_group=='herbivore' & funct_count<300))
-# summary(functionalGroupTrt)
-# anova(functionalGroupTrt)
-# 
-# functionalGroupTrt <- lmer(funct_count ~ burn_trt*nutrient*litter*as.factor(year) + (1|watershed),
-#                            data = subset(functionalStructure, year!=2014 & eco_functional_group=='predator' & funct_count<40))
-# summary(functionalGroupTrt)
-# anova(functionalGroupTrt)
+# Functional Groups
+functionalGroupTrt <- lmer(funct_count ~ burn_trt*nutrient*litter*as.factor(year) + (1|block2),
+                           data = subset(functionalStructure, year!=2014 & eco_functional_group=='herbivore' & funct_count<300))
+summary(functionalGroupTrt)
+anova(functionalGroupTrt)
+
+functionalGroupTrt <- lmer(funct_count ~ burn_trt*nutrient*litter*as.factor(year) + (1|block2),
+                           data = subset(functionalStructure, year!=2014 & eco_functional_group=='predator' & funct_count<40))
+summary(functionalGroupTrt)
+anova(functionalGroupTrt)
 
 
 # Path Analysis -----------------------------------------------
@@ -630,9 +630,9 @@ summary(div_sem)
 
 # Regressions ------------------------------------------------------------------
 
-summary(lm(total_count ~ live_biomass, data = allData))
+summary(lm(total_count ~ live_biomass, data = subset(allData, year!=2014)))
 
-liveCountFig <- ggplot(allData, aes(x = live_biomass, y = total_count)) +
+liveCountFig <- ggplot(subset(allData, year!=2014), aes(x = live_biomass, y = total_count)) +
   geom_point(aes(shape = nutrient, color = litter), size = 3) +  
   geom_smooth(method = "lm", se = F, color = "black") +
   scale_shape_manual(values = c(15, 19, 17)) +
@@ -641,9 +641,9 @@ liveCountFig <- ggplot(allData, aes(x = live_biomass, y = total_count)) +
   ylab("Total Abundance")
 
 
-summary(lm(total_count ~ litter_biomass, data = allData))
+summary(lm(total_count ~ litter_biomass, data = subset(allData, year!=2014)))
 
-litterCountFig <- ggplot(allData, aes(x = litter_biomass, y = total_count)) +
+litterCountFig <- ggplot(subset(allData, year!=2014), aes(x = litter_biomass, y = total_count)) +
   geom_point(aes(shape = nutrient, color = litter), size = 3) +  
   geom_smooth(method = "lm",  se = F, color = "black") +
   scale_shape_manual(values = c(15, 19, 17)) +
@@ -651,9 +651,9 @@ litterCountFig <- ggplot(allData, aes(x = litter_biomass, y = total_count)) +
   xlab("Plant Litter Biomass") +
   ylab("Total Abundance")
 
-summary(lm(richness ~ live_biomass, data = allData))
+summary(lm(richness ~ live_biomass, data = subset(allData, year!=2014)))
 
-liveRichnessFig <- ggplot(allData, aes(x = live_biomass, y = richness)) +
+liveRichnessFig <- ggplot(subset(allData, year!=2014), aes(x = live_biomass, y = richness)) +
   geom_point(aes(shape = nutrient, color = litter), size = 3) +  
   geom_smooth(method = "lm", se = F, color = "black") +
   scale_shape_manual(values = c(15, 19, 17)) +
@@ -662,9 +662,9 @@ liveRichnessFig <- ggplot(allData, aes(x = live_biomass, y = richness)) +
   ylab("Richness")
 
 
-summary(lm(richness ~ litter_biomass, data = allData))
+summary(lm(richness ~ litter_biomass, data = subset(allData, year!=2014)))
 
-litterRichnessFig <- ggplot(allData, aes(x = litter_biomass, y = richness)) +
+litterRichnessFig <- ggplot(subset(allData, year!=2014), aes(x = litter_biomass, y = richness)) +
   geom_point(aes(shape = nutrient, color = litter), size = 3) +  
   geom_smooth(method = "lm",  se = F, color = "black") +
   scale_shape_manual(values = c(15, 19, 17)) +
@@ -681,4 +681,4 @@ plot_grid(
 )
 
 
-# ggsave("FigS1_regressions.png", width = 15, height = 15, dpi = 300)
+# ggsave("FigS2_regressions.png", width = 15, height = 15, dpi = 300)
