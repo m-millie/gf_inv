@@ -542,23 +542,23 @@ plot_grid(
 biomassTrt <- lmer(invertebrate_biomass ~ burn_trt*nutrient*litter + (1 | block2), data = subset(biomass, year==2024))
 summary(biomassTrt)
 anova(biomassTrt)
-emmeans(biomassTrt, ~nutrient)
+biomassTrtMeans <- as.data.frame(emmeans(biomassTrt, ~ nutrient*litter))
 
-fit <- VCA::anovaMM(invertebrate_biomass ~ burn_trt/(watershed), Data = subset(biomass, year==2024))
-VCA::fixef(fit, type = "complex", ddfm = "contain")
-
-
-
-biomassFigTrt <- ggplot(subset(biomass, year==2024), aes(x = nutrient, y = invertebrate_biomass)) +
-  geom_boxplot() +
+ggplot() +
+  geom_point(data=subset(biomass, year==2024), aes(x = nutrient, y = invertebrate_biomass, color=litter),
+             position=position_jitterdodge(jitter.width=0.3), alpha=0.3) +
+  geom_errorbar(data=biomassTrtMeans, aes(x=nutrient, ymin=lower.CL, ymax=upper.CL, color=litter),
+                position=position_dodge(width=0.45), width=0.2) +
+  geom_point(data=biomassTrtMeans, aes(x=nutrient, y=emmean, color=litter),
+             position=position_dodge(width=0.45), size=6) +
+  scale_color_manual(values = c("darkgreen", "tan")) +
   xlab("") +
   ylab("Total Biomass (mg)") +
-  annotate("text", x=-Inf, y=Inf, label='(b)', hjust=-0.2, vjust=1.2, size=6) +
-  theme(legend.position='none',
-        plot.margin = margin(5, 5, 5, 20))
+  # annotate("text", x=-Inf, y=Inf, label='(c)', hjust=-0.2, vjust=1.2, size=6) +
+  theme(legend.position=c(0.15,0.9),
+        plot.margin = margin(5, 20, 5, 5))
 
-
-
+# ggsave("FigS1_biomassTrt.png", width = 8, height = 8, dpi = 300)
 
 # # Functional Groups
 # functionalGroupTrt <- lmer(funct_count ~ burn_trt*nutrient*litter*as.factor(year) + (1|watershed),
