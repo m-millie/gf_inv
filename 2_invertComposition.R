@@ -353,7 +353,7 @@ plot_grid(
 
 abundanceTrt <- abundance %>% 
   mutate(taxa=paste(order, family, sep='_')) %>% 
-  select(year, watershed, block, plot, burn_trt, litter, nutrient, taxa, count) %>% 
+  select(year, watershed, block2, plot, burn_trt, litter, nutrient, taxa, count) %>% 
   filter(year!=2014) %>% 
   pivot_wider(names_from='taxa', values_from = 'count', values_fill = 0)  
 
@@ -422,7 +422,7 @@ ggplot(simperTrtTable, aes(x=reorder(species, average), y=average)) +
 
 
 # Richness
-richnessTrt <- lmer(richness ~ burn_trt*nutrient*litter*as.factor(year) + (1 | watershed/block), data = subset(communityStructure, year!=2014))
+richnessTrt <- lmer(richness ~ burn_trt*nutrient*litter*as.factor(year) + (1 | block2), data = subset(communityStructure, year!=2014))
 summary(richnessTrt)
 anova(richnessTrt)
 emmeans(richnessTrt, ~ nutrient*litter*as.factor(year))
@@ -433,13 +433,13 @@ richnessFigTrt <- ggplot(subset(communityStructure, year!=2014), aes(x = nutrien
   xlab("") +
   ylab("Family Richness") +
   annotate("text", x=-Inf, y=Inf, label='(c)', hjust=-0.2, vjust=1.2, size=6) +
-  facet_wrap(~year) +
+  facet_wrap(~burn_trt) +
   theme(legend.position=c(0.2,0.9),
         plot.margin = margin(5, 20, 5, 5))
 
 
 # Evenness
-evennessTrt <- lmer(Evar ~ burn_trt*nutrient*litter*as.factor(year) + (1 | watershed/block), data = subset(communityStructure, year!=2014))
+evennessTrt <- lmer(Evar ~ burn_trt*nutrient*litter*as.factor(year) + (1 | block2), data = subset(communityStructure, year!=2014))
 summary(evennessTrt)
 anova(evennessTrt)
 emmeans(evennessTrt, ~ nutrient*litter*as.factor(year))
@@ -456,7 +456,7 @@ evennessFigTrt <- ggplot(subset(communityStructure, year!=2014), aes(x = nutrien
 
 
 # Abundance
-countTrt <- lmer(total_count ~ as.factor(year)*burn_trt*nutrient*litter + (1 | watershed/block), data = subset(communityStructure, year!=2014))
+countTrt <- lmer(total_count ~ as.factor(year)*burn_trt*nutrient*litter + (1 | block2), data = subset(communityStructure, year!=2014))
 summary(countTrt)
 anova(countTrt)
 emmeans(countTrt, ~ burn_trt*as.factor(year))
@@ -472,7 +472,7 @@ countFigTrt <- ggplot(subset(communityStructure, year!=2014), aes(x = burn_trt, 
 
 
 # Biomass
-biomassTrt <- lmer(invertebrate_biomass ~ burn_trt*nutrient*litter + (1 | watershed/block), data = subset(biomass, year==2024))
+biomassTrt <- lmer(invertebrate_biomass ~ burn_trt*nutrient*litter + (1 | block2), data = subset(biomass, year==2024))
 summary(biomassTrt)
 anova(biomassTrt)
 emmeans(biomassTrt, ~nutrient)
@@ -537,11 +537,11 @@ emmeans::emm_options(lmer.df = "satterthwaite",
 
 # invertebrate abundance
 count_sem <- psem(
-  lmer(total_count ~ burn + litter_biomass + live_biomass + avg_CN + plant_richness + (1|watershed), data = SEMdata),
-  lmer(litter_biomass ~ burn + litter_trt + nutrient_trt + (1|watershed), data = SEMdata),
-  lmer(live_biomass ~ burn + litter_trt + nutrient_trt + (1|watershed), data = SEMdata),
-  lmer(avg_CN ~ burn + litter_trt + nutrient_trt + (1|watershed), data = SEMdata),
-  lmer(plant_richness ~ burn + litter_trt + nutrient_trt + (1|watershed), data = SEMdata),
+  lmer(total_count ~ burn + litter_biomass + live_biomass + avg_CN + plant_richness + (1|block2), data = SEMdata),
+  lmer(litter_biomass ~ burn + litter_trt + nutrient_trt + (1|block2), data = SEMdata),
+  lmer(live_biomass ~ burn + litter_trt + nutrient_trt + (1|block2), data = SEMdata),
+  lmer(avg_CN ~ burn + litter_trt + nutrient_trt + (1|block2), data = SEMdata),
+  lmer(plant_richness ~ burn + litter_trt + nutrient_trt + (1|block2), data = SEMdata),
   avg_CN %~~% live_biomass,
   avg_CN %~~% litter_biomass,
   avg_CN %~~% plant_richness,
@@ -555,11 +555,11 @@ summary(count_sem)
 
 # invertebrate richness
 div_sem <- psem(
-  lmer(richness ~ burn + litter_biomass + live_biomass + avg_CN + plant_richness + (1|watershed), data = SEMdata),
-  lmer(litter_biomass ~ burn + litter_trt + nutrient_trt + (1|watershed), data = SEMdata),
-  lmer(live_biomass ~ burn + litter_trt + nutrient_trt + (1|watershed), data = SEMdata),
-  lmer(avg_CN ~ burn + litter_trt + nutrient_trt + (1|watershed), data = SEMdata),
-  lmer(plant_richness ~ burn + litter_trt + nutrient_trt + (1|watershed), data = SEMdata),
+  lmer(richness ~ burn + litter_biomass + live_biomass + avg_CN + plant_richness + (1|block2), data = SEMdata),
+  lmer(litter_biomass ~ burn + litter_trt + nutrient_trt + (1|block2), data = SEMdata),
+  lmer(live_biomass ~ burn + litter_trt + nutrient_trt + (1|block2), data = SEMdata),
+  lmer(avg_CN ~ burn + litter_trt + nutrient_trt + (1|block2), data = SEMdata),
+  lmer(plant_richness ~ burn + litter_trt + nutrient_trt + (1|block2), data = SEMdata),
   avg_CN %~~% live_biomass,
   avg_CN %~~% litter_biomass,
   avg_CN %~~% plant_richness,
