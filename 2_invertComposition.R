@@ -422,36 +422,44 @@ ggplot(simperTrtTable, aes(x=reorder(species, average), y=average)) +
 
 
 # Richness
-richnessTrt <- lmer(richness ~ burn_trt*nutrient*litter*as.factor(year) + (1 | block2), data = subset(communityStructure, year!=2014))
+richnessTrt <- lmer(richness ~ as.factor(year)*burn_trt*nutrient*litter + (1 | block2), data = subset(communityStructure, year!=2014))
 summary(richnessTrt)
 anova(richnessTrt)
-emmeans(richnessTrt, ~ nutrient*litter*as.factor(year))
+richnessTrtMeans <- as.data.frame(emmeans(richnessTrt, ~ nutrient*litter | year))
 
-richnessFigTrt <- ggplot(subset(communityStructure, year!=2014), aes(x = nutrient, y = richness, color=litter)) +
-  geom_boxplot() +
+richnessFigTrt <- ggplot() +
+  geom_point(data=subset(communityStructure, year==2019), aes(x = nutrient, y = richness, color=litter),
+             position=position_jitterdodge(jitter.width=0.3), alpha=0.3) +
+  geom_errorbar(data=subset(richnessTrtMeans, year==2019), aes(x=nutrient, ymin=lower.CL, ymax=upper.CL, color=litter),
+                position=position_dodge(width=0.45), width=0.2) +
+  geom_point(data=subset(richnessTrtMeans, year==2019), aes(x=nutrient, y=emmean, color=litter),
+                position=position_dodge(width=0.45), size=6) +
   scale_color_manual(values = c("darkgreen", "tan")) +
   xlab("") +
   ylab("Family Richness") +
-  annotate("text", x=-Inf, y=Inf, label='(c)', hjust=-0.2, vjust=1.2, size=6) +
-  facet_wrap(~burn_trt) +
-  theme(legend.position=c(0.2,0.9),
+  annotate("text", x=-Inf, y=Inf, label='(b)', hjust=-0.2, vjust=1.2, size=6) +
+  theme(legend.position="none",
         plot.margin = margin(5, 20, 5, 5))
 
 
 # Evenness
-evennessTrt <- lmer(Evar ~ burn_trt*nutrient*litter*as.factor(year) + (1 | block2), data = subset(communityStructure, year!=2014))
+evennessTrt <- lmer(Evar ~ as.factor(year)*burn_trt*nutrient*litter + (1 | block2), data = subset(communityStructure, year!=2014))
 summary(evennessTrt)
 anova(evennessTrt)
-emmeans(evennessTrt, ~ nutrient*litter*as.factor(year))
+evennessTrtMeans <- as.data.frame(emmeans(evennessTrt, ~ nutrient*litter | year))
 
-evennessFigTrt <- ggplot(subset(communityStructure, year!=2014), aes(x = nutrient, y = Evar, color=litter)) +
-  geom_boxplot() +
+evennessFigTrt <- ggplot() +
+  geom_point(data=subset(communityStructure, year==2019), aes(x = nutrient, y = Evar, color=litter),
+             position=position_jitterdodge(jitter.width=0.3), alpha=0.3) +
+  geom_errorbar(data=subset(evennessTrtMeans, year==2019), aes(x=nutrient, ymin=lower.CL, ymax=upper.CL, color=litter),
+                position=position_dodge(width=0.45), width=0.2) +
+  geom_point(data=subset(evennessTrtMeans, year==2019), aes(x=nutrient, y=emmean, color=litter),
+             position=position_dodge(width=0.45), size=6) +
   scale_color_manual(values = c("darkgreen", "tan")) +
   xlab("") +
   ylab("Family Evenness") +
-  annotate("text", x=-Inf, y=Inf, label='(d)', hjust=-0.2, vjust=1.2, size=6) +
-  facet_wrap(~year) +
-  theme(legend.position=c(0.2,0.9),
+  annotate("text", x=-Inf, y=Inf, label='(c)', hjust=-0.2, vjust=1.2, size=6) +
+  theme(legend.position="bottom",
         plot.margin = margin(5, 20, 5, 5))
 
 
@@ -459,17 +467,31 @@ evennessFigTrt <- ggplot(subset(communityStructure, year!=2014), aes(x = nutrien
 countTrt <- lmer(total_count ~ as.factor(year)*burn_trt*nutrient*litter + (1 | block2), data = subset(communityStructure, year!=2014))
 summary(countTrt)
 anova(countTrt)
-emmeans(countTrt, ~ burn_trt*as.factor(year))
+countTrtMeans <- as.data.frame(emmeans(countTrt, ~ nutrient*litter | year))
 
-countFigTrt <- ggplot(subset(communityStructure, year!=2014), aes(x = burn_trt, y = total_count)) +
-  geom_boxplot() +
+countFigTrt <- ggplot() +
+  geom_point(data=subset(communityStructure, year==2019), aes(x = nutrient, y = total_count, color=litter),
+             position=position_jitterdodge(jitter.width=0.3), alpha=0.3) +
+  geom_errorbar(data=subset(countTrtMeans, year==2019), aes(x=nutrient, ymin=lower.CL, ymax=upper.CL, color=litter),
+                position=position_dodge(width=0.45), width=0.2) +
+  geom_point(data=subset(countTrtMeans, year==2019), aes(x=nutrient, y=emmean, color=litter),
+             position=position_dodge(width=0.45), size=6) +
+  scale_color_manual(values = c("darkgreen", "tan")) +
   xlab("") +
   ylab("Total Abundance") +
   annotate("text", x=-Inf, y=Inf, label='(a)', hjust=-0.2, vjust=1.2, size=6) +
-  facet_wrap(~year) +
-  theme(legend.position=c(0.2,0.9),
+  theme(legend.position="none",
         plot.margin = margin(5, 20, 5, 5))
 
+
+# Combined figure
+plot_grid(
+  countFigTrt, richnessFigTrt, evennessFigTrt,
+  ncol = 1,
+  rel_spacing = 0.1
+)
+
+# ggsave("Fig3_trt.png", width = 5, height = 20, dpi = 300)
 
 # Biomass
 biomassTrt <- lmer(invertebrate_biomass ~ burn_trt*nutrient*litter + (1 | block2), data = subset(biomass, year==2024))
@@ -490,16 +512,6 @@ biomassFigTrt <- ggplot(subset(biomass, year==2024), aes(x = nutrient, y = inver
   theme(legend.position='none',
         plot.margin = margin(5, 5, 5, 20))
 
-
-# Combined figure
-plot_grid(
-  countFigTrt, biomassFigTrt,
-  richnessFigTrt, evennessFigTrt,
-  ncol = 2,
-  rel_spacing = 0.1
-)
-
-# ggsave("Fig2_trt.png", width = 25, height = 25, dpi = 300)
 
 
 
